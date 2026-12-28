@@ -1,0 +1,40 @@
+import { ITEMS } from './data-items.js'; import { PATHOGENS } from './data-pathogens.js'; import { BANK, TOPICS } from './data-bank.js'; import { CASES } from './data-guide.js';
+export const VERSION = '1.0.0';
+const KEY = 'rounds.v1';
+const hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36); };
+const mk = (q, src) => ({ id: hash(q[1]), t: q[0], s: q[1], r: q[2], w: q[3], y: q[4], es: q[5] || '', src });
+export const QS = []; const byId = {};
+const reg = q => { QS.push(q); byId[q.id] = q; return q; };
+for (const i of ITEMS) i.qs = i.q.map(q => reg(mk(q, 'item')).id); for (const p of PATHOGENS) p.qid = reg(mk(p.q, 'path')).id; for (const q of BANK) reg(mk(q, 'bank'));
+export const Q = id => byId[id];
+const blank = () => ({ v: 1, name: 'Luisa', xp: 0, streak: 0, lastDay: '', best: 0, day: { d: '', ans: 0, right: 0, sort: 0, out: 0, done: [] }, q: {}, tp: {}, boost: { assist: 2, shuffle: 2, time: 2 }, lv: 1, stars: {}, out: { m: 0, w: 0, best: 0, k: 0, sk: .1 }, look: { scrub: '#16806c', skin: '#e8b48e', hair: '#33211a' }, pet: 'canela', focus: 'all', cases: {}, tut: {}, exam: '', set: { sound: true, auto: false, lefty: false, es: true, calm: false }, seen: {} });
+let mem = false; export let S = blank();
+const merge = (a, b) => { for (const k in a) if (b && k in b && b[k] != null) { if (a[k] && typeof a[k] === 'object' && !Array.isArray(a[k])) { if (typeof b[k] === 'object') a[k] = Object.keys(a[k]).length && !['q', 'tp', 'stars', 'cases', 'tut', 'seen'].includes(k) ? merge(a[k], b[k]) : b[k]; } else if (typeof b[k] === typeof a[k]) a[k] = b[k]; } return a; };
+export function load(o) { try { S = merge(blank(), o ?? JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = blank(); } roll(); return S; }
+let tm = 0; export function save(now) { const f = () => { tm = 0; try { localStorage.setItem(KEY, JSON.stringify(S)); mem = false; } catch (e) { mem = true; } }; if (now) { clearTimeout(tm); f(); } else if (!tm) tm = setTimeout(f, 250); }
+export const memoryOnly = () => { try { localStorage.setItem(KEY + 't', '1'); localStorage.removeItem(KEY + 't'); return mem; } catch (e) { return true; } };
+export const exportCode = () => btoa(unescape(encodeURIComponent(JSON.stringify(S)))); export const importCode = c => { const o = JSON.parse(decodeURIComponent(escape(atob(c.trim())))); if (!o || o.v !== 1 || typeof o.xp !== 'number') throw 0; load(o); save(true); }; export const reset = () => { S = blank(); roll(); save(true); };
+// ---- days and streak
+export const dayNo = (t = Date.now()) => { const d = new Date(t); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
+export function roll() { const d = String(dayNo()); if (S.day.d !== d) S.day = { d, ans: 0, right: 0, sort: 0, out: 0, done: [] }; if (S.streak && dayNo() - +S.lastDay > 1) S.streak = 0; }
+export const GOALS = [{ k: 'ans', n: 15, t: 'Answer 15 questions', xp: 60 }, { k: 'sort', n: 1, t: 'Finish a stockroom shift', xp: 40 }, { k: 'out', n: 1, t: 'Play an outbreak', xp: 40 }];
+export function checkGoals() { roll(); const got = []; for (const g of GOALS) if (S.day[g.k] >= g.n && !S.day.done.includes(g.k)) { S.day.done.push(g.k); S.xp += g.xp; got.push(g); } if (got.length) save(); return got; }
+// ---- levels
+const need = l => 90 + (l - 1) * 45; export function level(xp = S.xp) { let l = 1, x = xp; while (x >= need(l) && l < 99) { x -= need(l); l++; } return { l, x, n: need(l) }; }
+export const title = l => [[28, 'Chief of staff'], [21, 'Specialist'], [15, 'Clinician'], [10, 'Resident'], [6, 'Intern'], [3, 'Extern'], [1, 'Student']].find(t => l >= t[0])[1];
+export function addXp(n) { const a = level().l; S.xp += Math.round(n); save(); return level().l > a ? level().l : 0; }
+// ---- spaced repetition (five boxes)
+const GAP = [0, 1, 3, 7, 16, 35]; const recent = [];
+export function tally(ok) { roll(); const t = dayNo(); S.day.ans++; if (ok) S.day.right++; if (S.day.ans >= 5 && S.lastDay !== String(t)) { S.streak = +S.lastDay === t - 1 ? S.streak + 1 : 1; S.lastDay = String(t); S.best = Math.max(S.best, S.streak); } }
+export function answer(id, ok) { roll(); const t = dayNo(), q = S.q[id] || { b: 0, n: 0, r: 0 }; q.n++; if (ok) { q.r++; if (!(q.d > t)) q.b = Math.min(5, q.b + 1); } else q.b = 0; q.d = t + GAP[q.b]; if (ok && q.b === 0) q.b = 1; S.q[id] = q; const tp = byId[id].t, a = S.tp[tp] || (S.tp[tp] = [0, 0]); a[0]++; if (ok) a[1]++; tally(ok); save(); }
+export const due = () => { const t = dayNo(); return QS.filter(q => S.q[q.id] && S.q[q.id].d <= t && S.q[q.id].b < 5 || S.q[q.id] && S.q[q.id].d <= t); };
+export const learned = () => QS.filter(q => S.q[q.id] && S.q[q.id].b >= 3).length;
+const wt = { SX: 2.2, AN: 1.7 };
+function note(q) { const i = recent.indexOf(q.id); if (i >= 0) recent.splice(i, 1); recent.push(q.id); while (recent.length > 24) recent.shift(); return q; }
+export function pick(from, R = Math.random) { // from: optional list of question ids to prefer
+  const ok = q => !recent.includes(q.id), t = dayNo(); let L;
+  if (from && from.length) { L = from.map(Q).filter(ok); if (!L.length) L = from.map(Q); L.sort((a, b) => ((S.q[a.id]?.b ?? -1) - (S.q[b.id]?.b ?? -1)) || R() - .5); return note(L[0]); }
+  const F = S.focus === 'all' ? null : S.focus, D = due().filter(ok); if (D.length && R() < .5) return note(D[R() * D.length | 0]);
+  L = QS.filter(q => ok(q) && !S.q[q.id] && (!F || q.t === F)); if (!L.length && F) L = QS.filter(q => ok(q) && q.t === F); if (!L.length) L = QS.filter(ok).sort((a, b) => (S.q[a.id]?.d ?? 0) - (S.q[b.id]?.d ?? 0)).slice(0, 30);
+  let tot = 0; const W = L.map(q => tot += F ? 1 : wt[q.t] || 1), x = R() * tot; return note(L[Math.max(0, W.findIndex(w => w >= x))]); }
+export { ITEMS, PATHOGENS, TOPICS, CASES };

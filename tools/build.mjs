@@ -1,0 +1,12 @@
+import { build } from 'esbuild'; import fs from 'fs'; import path from 'path'; import crypto from 'crypto';
+const D = 'docs'; fs.mkdirSync(D + '/assets', { recursive: true });
+await build({ entryPoints: ['src/app.js'], bundle: true, minify: true, format: 'iife', target: ['safari16', 'chrome108'], outfile: D + '/app.js', loader: { '.woff2': 'dataurl' }, legalComments: 'none' });
+fs.copyFileSync('src/index.html', D + '/index.html'); fs.writeFileSync(D + '/.nojekyll', '');
+fs.writeFileSync(D + '/manifest.webmanifest', JSON.stringify({ name: 'Rounds', short_name: 'Rounds', description: 'Two quick games that teach the BCSE and NAVLE.', start_url: './', scope: './', display: 'standalone', background_color: '#0f7a67', theme_color: '#0f7a67', icons: [{ src: 'assets/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'assets/icon-512.png', sizes: '512x512', type: 'image/png' }, { src: 'assets/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }] }, null, 1));
+const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(f => f.isDirectory() ? walk(path.join(d, f.name)) : path.join(d, f.name)); const files = walk(D).filter(f => !/sw\.js$|nojekyll/.test(f)); const h = crypto.createHash('sha1'); files.sort().forEach(f => h.update(f).update(fs.readFileSync(f))); const v = h.digest('hex').slice(0, 10);
+fs.writeFileSync(D + '/sw.js', `const C='rounds-${v}',F=${JSON.stringify(['./', ...files.map(f => path.relative(D, f))])};
+self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('rounds-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;e.respondWith(caches.open(C).then(c=>c.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request))).catch(()=>caches.match('./')));});
+`);
+console.log('built', v, files.length, 'files', (files.reduce((n, f) => n + fs.statSync(f).size, 0) / 1e6).toFixed(2) + ' MB', 'js', (fs.statSync(D + '/app.js').size / 1e3 | 0) + ' KB');

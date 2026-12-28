@@ -1,0 +1,3 @@
+import {generate,params,left,front,settle,isTriple,freeSlots,reshuffle} from '../src/sort-core.js';import {rng} from '../src/map.js';
+let t0=Date.now(),mx=0;for(let lv=1;lv<=60;lv++){for(let s=0;s<(lv<30?6:3);s++){const a=Date.now(),{p,B}=generate(lv,lv*977+s*31);mx=Math.max(mx,Date.now()-a);const n=left(B),c={};B.forEach(q=>q.L.forEach(l=>l.forEach(v=>{if(v)c[v.t]=(c[v.t]||0)+1})));if(n%3||Object.values(c).some(v=>v%3))throw Error('count '+lv);if(p.lv!==lv)console.log('fell back',lv,p.lv);const C=reshuffle(B,rng(s));if(left(C)!==n)throw Error('shuffle')}
+if([1,2,3,5,8,12,20,30,60].includes(lv)){const p=params(lv);console.log(JSON.stringify(p))}}console.log('ok ms',Date.now()-t0,'slowest',mx)
