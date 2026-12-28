@@ -79,7 +79,7 @@ export function createSim(o) {
     // ---- player
     for (const k of ['inv', 'dash', 'hide', 'skill', 'cd', 'calm']) if (P[k] > 0) P[k] = Math.max(0, P[k] - dt); if (S.slow > 0) S.slow -= dt; if (S.reveal > 0) S.reveal -= dt; P.last += dt;
     let mx = I.mx || 0, mz = I.mz || 0; const ml = hyp(mx, mz); if (ml > 1) { mx /= ml; mz /= ml; }
-    let sp = 5.6 * (P.hide > 0 ? 1.2 : 1) * (I.fire && P.cd > 0 ? .82 : 1); if (P.dash > 0) { sp = 14.5; if (ml < .1) { mx = Math.sin(P.ang); mz = Math.cos(P.ang); } }
+    let sp = 5.6 * (P.hide > 0 ? 1.2 : 1) * (P.fk = (P.fk ?? 1) + ((I.fire ? .85 : 1) - (P.fk ?? 1)) * Math.min(1, dt * 8)); if (P.dash > 0) { sp = 14.5; if (ml < .1) { mx = Math.sin(P.ang); mz = Math.cos(P.ang); } }
     P.vx = mx * sp; P.vz = mz * sp; const ox = P.x, oz = P.z; push(P, P.x + P.vx * dt, P.z + P.vz * dt); P.sp = hyp(P.x - ox, P.z - oz) / dt;
     P.hidden = P.hide > 0 || (P.last > 1.5 && P.cd <= 0 && M.hide.some(h => hyp(h.x - P.x, h.z - P.z) < h.r));
     if (P.heal > 0) { P.heal -= dt; P.hp = Math.min(P.max, P.hp + 30 * (P.pet === 'chiqui' ? 1.25 : 1) * dt); } if (P.calm > 0) P.hp = Math.min(P.max, P.hp + 9 * dt);

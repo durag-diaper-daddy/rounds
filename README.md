@@ -1,4 +1,4 @@
-# Rounds 1.1.1
+# Rounds 1.1.2
 
 A study game for the BCSE and NAVLE, made for Luisa. Created by Chris.
 
