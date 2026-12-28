@@ -21,13 +21,21 @@ const segDist = (px, pz, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], t 
 export const pathDist = (x, z) => { let m = 99; for (const p of PATHS) for (let i = 1; i < p.length; i++) m = Math.min(m, segDist(x, z, p[i - 1], p[i])); return m; };
 const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const boxDist = (x, z, b, pad = 0) => Math.hypot(Math.max(0, Math.abs(x - b.x) - b.w / 2 - pad), Math.max(0, Math.abs(z - b.z) - b.d / 2 - pad));
-export function height(x, z) {
+const YARD = { x: -3, z: 7, w: 11, d: 13 }; // level ground in front of the clinic
+export function rawHeight(x, z) {
   const r = Math.hypot(x, z), c = coast(Math.atan2(z, x));
-  let flat = 1; for (const b of BUILDINGS) flat = Math.min(flat, sm(0, 7, boxDist(x, z, b, .6)));
+  let flat = 1; for (const b of BUILDINGS) flat = Math.min(flat, sm(0, 7, boxDist(x, z, b, .6))); flat = Math.min(flat, sm(0, 7, boxDist(x, z, YARD)));
   const pd = Math.hypot((x - POND.x) / POND.rx, (z - POND.z) / POND.rz); flat = Math.min(flat, sm(1, 1.8, pd));
   let h = (Math.sin(x * .085 + 1) * Math.cos(z * .075) * .9 + Math.sin(x * .04 - z * .05) * 1.1 + 1.1) * flat * .75;
   h *= sm(c - 2, c - 20, r); h -= sm(c - 6, c + 3, r) * 2.4; if (pd < 1.05) h -= (1 - sm(.55, 1.05, pd)) * .9;
   return h + .4;
+}
+// The ground you see is made of flat triangles. Everything stands on those, not on the smooth formula, so nothing floats or sinks.
+export const SEG = 150; let grid = null;
+export function height(x, z) {
+  const n = SEG + 1, c = SIZE / SEG; if (!grid) { grid = new Float32Array(n * n); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) grid[j * n + i] = rawHeight(i * c - SIZE / 2, j * c - SIZE / 2); }
+  const u = (x + SIZE / 2) / c, v = (z + SIZE / 2) / c, i = Math.floor(u), j = Math.floor(v); if (!(i >= 0 && j >= 0 && i < SEG && j < SEG)) return rawHeight(x, z);
+  const a = u - i, b = v - j, o = j * n + i, q = grid[o + 1], r = grid[o + n]; return a + b < 1 ? grid[o] * (1 - a - b) + q * a + r * b : grid[o + n + 1] * (a + b - 1) + q * (1 - b) + r * (1 - a);
 }
 export const inIsland = (x, z, m = 3) => Math.hypot(x, z) < coast(Math.atan2(z, x)) - m;
 export const inPond = (x, z, m = 1) => Math.hypot((x - POND.x) / POND.rx, (z - POND.z) / POND.rz) < m;

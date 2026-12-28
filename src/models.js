@@ -108,7 +108,7 @@ export function makeVet(look = {}) {
   const armOf = (sh, elb, w, hd) => { const hF = field(hd), sF = field(chain([sh, elb, w], [.092, .073, .058], { k: .035 })), m = smesh(sculpt((x, y, z) => min(hF(x, y, z), sF(x, y, z)), (x, y, z) => { if (hF(x, y, z) < sF(x, y, z)) return mix(glove, rgb('#c6eff7'), .3 * noise(x * 30, y * 30, z * 30)); if (Math.hypot(x - w[0], y - w[1], z - w[2]) < .066) return jk ? dk : sk; if (!jk && (z > .1 || y < -.1)) return sk; return cloth(x, y + 1.12, z); }, [sh[0] < 0 ? -.42 : .06, -.27, -.12], [sh[0] < 0 ? .07 : .42, .13, .53], .0158)), g2 = new T.Group(); m.position.set(-sh[0], -sh[1], -sh[2]); g2.position.set(...sh); g2.add(m); arms.add(g2); return g2; };
   const aR = armOf([.215, .01, 0], [.315, -.165, .055], [.215, -.135, .285], hand([.195, -.13, .345], 1, 0)), aL = armOf([-.215, .01, 0], [-.315, -.165, .06], [-.075, -.125, .375], hand([-.02, -.12, .435], -1, .01));
   const gun = new T.Group(); at(gun, .15, -.09, .39); arms.add(gun);
-  g.add(torso, head, L, Rr, arms); g.userData = { torso, head, pony, L, R: Rr, arms, aL, aR, gun, t: 0 };
+  const body = new T.Group(); body.position.y = -.05; body.add(torso, head, L, Rr, arms); g.add(body); g.userData = { torso, head, pony, L, R: Rr, arms, aL, aR, gun, t: 0 };
   return g;
 }
 const { abs, min, max, exp } = Math; const max0 = (q, k) => q > 0 ? q * 4 : 0, smax = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.max(a, b) + h * h * k * .25; };
