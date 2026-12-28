@@ -1,10 +1,10 @@
-# Rounds 1.1.2
+# Rounds 1.2.0
 
 A study game for the BCSE and NAVLE, made for Luisa. Created by Chris.
 
 - **Outbreak**: an island survival match against real pathogens.
 - **Stockroom**: a shelf-matching game with real clinic supplies and patient requests.
-- **Treatment room**: 23 surgeries, medications, emergencies and diagnoses to put in the right order.
+- **Treatment room**: 23 surgeries, medications, emergencies and diagnoses. Put the steps in order, then do the hands-on part: scrub, cut, stitch, draw up doses, place catheters, give compressions and count heartbeats.
 
 Everything can be played in English or Spanish. It runs in a browser, installs on an iPhone and works offline.
 

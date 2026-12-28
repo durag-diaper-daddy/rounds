@@ -184,7 +184,7 @@ export function animPathogen(g, dt, speed, hit = 0) {
 function creature(kind, prims, paint, lo, hi, h, J, extra) {
   const f = field(prims), geo = memo(kind, () => sculpt(f, paint, lo, hi, h, prims)), g = new T.Group(), B = J.map(([, x, y, z]) => { const b = new T.Bone(); b.position.set(x, y, z); return b; }); B.slice(1).forEach((b, i) => { b.position.sub(B[0].position); B[0].add(b); });
   const m = new T.SkinnedMesh(geo, bodyMat); m.castShadow = true; m.frustumCulled = false; m.add(B[0]); g.add(m); m.updateMatrixWorld(true); m.bind(new T.Skeleton(B)); const add = (i, o) => { o.position.x -= J[i][1]; o.position.y -= J[i][2]; o.position.z -= J[i][3]; B[i].add(o); }; extra(add, f);
-  const root = B[0], y0 = root.position.y; g.userData = { kind, legs: B.slice(2, 6), head: B[1], tail: B[6], body: { position: { set y(v) { root.position.y = y0 + v; }, get y() { return root.position.y - y0; } } }, t: Math.random() * 5 }; return g;
+  const root = B[0], y0 = root.position.y; g.userData = { kind, f, legs: B.slice(2, 6), head: B[1], tail: B[6], body: { position: { set y(v) { root.position.y = y0 + v; }, get y() { return root.position.y - y0; } } }, t: Math.random() * 5 }; return g;
 }
 const JOINTS = (hx, hy, hz, lx, ly, fz, bz, ty, tz) => [['body', 0, .4, 0], ['head', hx, hy, hz], ['fl', lx, ly, fz], ['fr', -lx, ly, fz], ['bl', lx, ly, bz], ['br', -lx, ly, bz], ['tail', 0, ty, tz]];
 // Taquito: small ginger dog. Dark muzzle, wing ears, white chest, blue harness, red bandana, one dark paw
