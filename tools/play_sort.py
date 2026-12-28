@@ -1,4 +1,4 @@
-import sys; sys.path.insert(0,'tools')
+import sys; sys.path.insert(0,'/home/claude/rounds/tools')
 from shots import *
 # plays whole shifts with real pointer drags, answering questions through the UI
 NEXT='''()=>{const g=__rounds.sort;if(!g||g.over)return null;const B=g.B,f=s=>s.L[0];const lock=B.findIndex(s=>s.lock);const pos={};B.forEach((s,a)=>{if(!s.lock)f(s).forEach((v,i)=>{if(v)(pos[v.t]=pos[v.t]||[]).push([a,i])})});
@@ -8,7 +8,7 @@ NEXT='''()=>{const g=__rounds.sort;if(!g||g.over)return null;const B=g.B,f=s=>s.
   const s=pos[t].find(p=>p[0]!==a);if(s)return[s[0],s[1],a,f(B[a]).findIndex(v=>!v)]}
  if(lock>=0)return['lock'];let q=null;B.forEach((s,a)=>{if(s.lock||s.L.length<2)return;const n=f(s).filter(Boolean).length;if(tot-free[a]>=n&&(!q||n<q.n))q={a,n}});if(q){const i=f(B[q.a]).findIndex(Boolean),v=f(B[q.a])[i];let d=B.findIndex((s,b)=>b!==q.a&&free[b]&&f(s).some(z=>z&&z.t===v.t));if(d<0)d=free.findIndex((n,b)=>n&&b!==q.a);return[q.a,i,d,f(B[d]).findIndex(v=>!v)]}return['shuffle']}'''
 def answer(p,good=True):
-    p.wait_for_selector('.quiz .opt'); st=p.inner_text('.quiz .stem'); r=p.evaluate("s=>{const q=__rounds.QS.find(q=>q.s===s);return q.r}",st)
+    p.wait_for_selector('.quiz .opt'); st=p.inner_text('.quiz .stem'); r=p.evaluate("s=>{const q=__rounds.QS.find(q=>q.en.s===s||q.sp.s===s);return (q.en.s===s?q.en:q.sp).o[0]}",st)
     for o in p.query_selector_all('.quiz .opt'):
         if (o.query_selector('span').inner_text()==r)==good: o.click(); break
     p.wait_for_timeout(420); p.click('.quiz .why .btn'); p.wait_for_timeout(260)
@@ -33,7 +33,7 @@ def play(p,lv,tap=False,limit=400):
     p.wait_for_timeout(1400); return n
 if __name__=='__main__':
     with sync_playwright() as pw:
-        b=pw.chromium.launch(executable_path='/usr/bin/google-chrome',args=A); p=ctx(b,dpr=1); p.wait_for_selector('.homev',timeout=60000)
+        b=pw.chromium.launch(executable_path='/usr/bin/google-chrome',args=A); p=ctx(b,dpr=1); p.wait_for_selector('.titlev',timeout=60000)
         for lv,tap in [(1,False),(4,True),(8,False),(13,False),(20,True)]:
             n=play(p,lv,tap); r=p.evaluate("()=>({lv:__rounds.S.lv,st:JSON.stringify(__rounds.S.stars),txt:document.querySelector('.end h2')?.innerText,left:document.querySelectorAll('.item').length})"); print(lv,'tap' if tap else 'drag','moves',n,r)
             if lv==8:

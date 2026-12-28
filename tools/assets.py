@@ -3,10 +3,12 @@ from sheet import shots
 from PIL import Image, ImageDraw, ImageFilter
 D='docs/assets'
 for k in ['items','pets','path','guns']: os.makedirs(f'{D}/{k}',exist_ok=True)
-J=lambda ids,sc:[['item',i,512,{}] for i in ids]+[['pet',k,512,{}] for k in ['canela','luna','chiqui','guaca']]+[['path',t,512,{'c':c,'ry':.3}] for t,c in [('virus',0),('bacteria',0),('fungus',0),('worm',0),('tick',1),('protozoa',0)]]+[['gun',f'{g}',512,{'tier':t}] for g in ['pistol','smg','sprayer','rifle','sniper'] for t in range(3)]+[['vet','x',1024,{'ry':.32,'el':.08,'arms':.75}],['pet','canela',1024,{'ry':-.35,'el':.1}]]
+J=lambda ids,sc:[['item',i,512,{}] for i in ids]+[['pet',k,512,{}] for k in ['canela','luna','chiqui','guaca']]+[['path',t,512,{'c':c,'ry':.3}] for t,c in [('virus',0),('bacteria',0),('fungus',0),('worm',0),('tick',1),('protozoa',0)]]+[['gun',f'{g}',512,{'tier':t}] for g in ['pistol','smg','sprayer','rifle','sniper'] for t in range(3)]+[['bust','horse',640,{'ry':.55}],['bust','cow',640,{'ry':.4}],['vet','x',1000,{'ry':.18,'el':.05,'arms':.3}],['vet','x',1024,{'ry':.32,'el':.08,'arms':.75}],['pet','canela',1024,{'ry':-.35,'el':.1}]]
 R=shots(J); big=[]
 for (k,i,s,o),im in R:
     if s==1024: big.append(im); continue
+    if s==1000: im.crop((290,20,710,440)).resize((256,256),Image.LANCZOS).save(f'{D}/pets/luisa.webp',quality=90,method=6); continue
+    if k=='bust': im.crop((70,0,570,500)).resize((256,256),Image.LANCZOS).save(f'{D}/pets/{i}.webp',quality=90,method=6); im.save(f'/tmp/{i}.png'); continue
     n={'item':'items','pet':'pets','path':'path','gun':'guns'}[k]; nm=i+(str(o['tier']) if k=='gun' else '')
     im.resize((256,256),Image.LANCZOS).save(f'{D}/{n}/{nm}.webp',quality=88,method=6)
 # mystery box

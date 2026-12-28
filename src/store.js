@@ -1,23 +1,26 @@
-import { ITEMS } from './data-items.js'; import { PATHOGENS } from './data-pathogens.js'; import { BANK, TOPICS } from './data-bank.js'; import { CASES } from './data-guide.js';
-export const VERSION = '1.0.0';
+import { ITEMS } from './data-items.js'; import { PATHOGENS } from './data-pathogens.js'; import { BANK, TOPICS } from './data-bank.js'; import { CASES } from './data-guide.js'; import { ES_ITEMS } from './es-items.js'; import { ES_PATH } from './es-path.js'; import { ES_BANK } from './es-bank.js'; import { ES_CASES } from './es-cases.js'; import { PROTOCOLS } from './data-protocols.js';
+export const VERSION = '1.1.0';
 const KEY = 'rounds.v1';
 const hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36); };
-const mk = (q, src) => ({ id: hash(q[1]), t: q[0], s: q[1], r: q[2], w: q[3], y: q[4], es: q[5] || '', src });
+const mk = (q, src, e) => ({ id: hash(q[1]), t: q[0], s: q[1], r: q[2], w: q[3], y: q[4], es: q[5] || '', src, en: { s: q[1], o: [q[2], ...q[3]], y: q[4] }, sp: { s: e[0], o: [e[1], ...e[2]], y: e[3] } });
 export const QS = []; const byId = {};
 const reg = q => { QS.push(q); byId[q.id] = q; return q; };
-for (const i of ITEMS) i.qs = i.q.map(q => reg(mk(q, 'item')).id); for (const p of PATHOGENS) p.qid = reg(mk(p.q, 'path')).id; for (const q of BANK) reg(mk(q, 'bank'));
+for (const i of ITEMS) i.qs = i.q.map((q, j) => reg(mk(q, 'item', ES_ITEMS[i.id][1][j])).id); for (const p of PATHOGENS) p.qid = reg(mk(p.q, 'path', ES_PATH[p.n][2])).id; BANK.forEach((q, i) => reg(mk(q, 'bank', ES_BANK[i])));
+// content in the chosen language
+const es = () => S.lang === 'es'; export const iName = i => es() ? i.es : i.n, iOther = i => es() ? i.n : i.es, iFacts = i => es() ? ES_ITEMS[i.id][0] : i.f, pName = p => es() ? ES_PATH[p.n][0] : p.n, pLine = p => es() ? ES_PATH[p.n][1] : p.line, qText = (q, l) => l === 'es' ? q.sp : q.en, cText = (c, l) => l === 'es' ? { s: ES_CASES[c[0]][0], o: ES_CASES[c[0]][1], y: ES_CASES[c[0]][2] } : { s: c[2], o: c[3].map(o => o[1]), y: c[5] };
 export const Q = id => byId[id];
-const blank = () => ({ v: 1, name: 'Luisa', xp: 0, streak: 0, lastDay: '', best: 0, day: { d: '', ans: 0, right: 0, sort: 0, out: 0, done: [] }, q: {}, tp: {}, boost: { assist: 2, shuffle: 2, time: 2 }, lv: 1, stars: {}, out: { m: 0, w: 0, best: 0, k: 0, sk: .1 }, look: { scrub: '#16806c', skin: '#e8b48e', hair: '#33211a' }, pet: 'canela', focus: 'all', cases: {}, tut: {}, exam: '', set: { sound: true, auto: false, lefty: false, es: true, calm: false }, seen: {} });
+const LOOK = { outfit: 'jacket', scrub: '#16806c', skin: '#f1c4a2', hair: '#3a261e' }, myLang = () => /^es/i.test((typeof navigator !== 'undefined' && navigator.language) || '') ? 'es' : 'en';
+const blank = () => ({ v: 1, lang: myLang(), name: 'Luisa', xp: 0, streak: 0, lastDay: '', best: 0, day: { d: '', ans: 0, right: 0, sort: 0, proc: 0, out: 0, done: [] }, proto: {}, q: {}, tp: {}, boost: { assist: 2, shuffle: 2, time: 2 }, lv: 1, stars: {}, out: { m: 0, w: 0, best: 0, k: 0, sk: .1 }, look: { ...LOOK }, pet: 'canela', focus: 'all', cases: {}, tut: {}, exam: '', set: { sound: true, auto: false, lefty: false, es: true, calm: false }, seen: {} });
 let mem = false; export let S = blank();
-const merge = (a, b) => { for (const k in a) if (b && k in b && b[k] != null) { if (a[k] && typeof a[k] === 'object' && !Array.isArray(a[k])) { if (typeof b[k] === 'object') a[k] = Object.keys(a[k]).length && !['q', 'tp', 'stars', 'cases', 'tut', 'seen'].includes(k) ? merge(a[k], b[k]) : b[k]; } else if (typeof b[k] === typeof a[k]) a[k] = b[k]; } return a; };
-export function load(o) { try { S = merge(blank(), o ?? JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = blank(); } roll(); return S; }
+const merge = (a, b) => { for (const k in a) if (b && k in b && b[k] != null) { if (a[k] && typeof a[k] === 'object' && !Array.isArray(a[k])) { if (typeof b[k] === 'object') a[k] = Object.keys(a[k]).length && !['q', 'tp', 'stars', 'cases', 'tut', 'seen', 'proto'].includes(k) ? merge(a[k], b[k]) : b[k]; } else if (typeof b[k] === typeof a[k]) a[k] = b[k]; } return a; };
+export function load(o) { try { const raw = o ?? JSON.parse(localStorage.getItem(KEY) || '{}'); S = merge(blank(), raw); if (!raw.lang) S.look = { ...LOOK }; /* saves from 1.0.0 get the new character */ } catch (e) { S = blank(); } roll(); return S; }
 let tm = 0; export function save(now) { const f = () => { tm = 0; try { localStorage.setItem(KEY, JSON.stringify(S)); mem = false; } catch (e) { mem = true; } }; if (now) { clearTimeout(tm); f(); } else if (!tm) tm = setTimeout(f, 250); }
 export const memoryOnly = () => { try { localStorage.setItem(KEY + 't', '1'); localStorage.removeItem(KEY + 't'); return mem; } catch (e) { return true; } };
 export const exportCode = () => btoa(unescape(encodeURIComponent(JSON.stringify(S)))); export const importCode = c => { const o = JSON.parse(decodeURIComponent(escape(atob(c.trim())))); if (!o || o.v !== 1 || typeof o.xp !== 'number') throw 0; load(o); save(true); }; export const reset = () => { S = blank(); roll(); save(true); };
 // ---- days and streak
 export const dayNo = (t = Date.now()) => { const d = new Date(t); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
-export function roll() { const d = String(dayNo()); if (S.day.d !== d) S.day = { d, ans: 0, right: 0, sort: 0, out: 0, done: [] }; if (S.streak && dayNo() - +S.lastDay > 1) S.streak = 0; }
-export const GOALS = [{ k: 'ans', n: 15, t: 'Answer 15 questions', xp: 60 }, { k: 'sort', n: 1, t: 'Finish a stockroom shift', xp: 40 }, { k: 'out', n: 1, t: 'Play an outbreak', xp: 40 }];
+export function roll() { const d = String(dayNo()); if (S.day.d !== d) S.day = { d, ans: 0, right: 0, sort: 0, proc: 0, out: 0, done: [] }; if (S.streak && dayNo() - +S.lastDay > 1) S.streak = 0; }
+export const GOALS = [{ k: 'ans', n: 15, t: 'Answer 15 questions', xp: 60 }, { k: 'sort', n: 1, t: 'Finish a stockroom shift', xp: 40 }, { k: 'proc', n: 1, t: 'Treat a patient', xp: 40 }, { k: 'out', n: 1, t: 'Play an outbreak', xp: 40 }];
 export function checkGoals() { roll(); const got = []; for (const g of GOALS) if (S.day[g.k] >= g.n && !S.day.done.includes(g.k)) { S.day.done.push(g.k); S.xp += g.xp; got.push(g); } if (got.length) save(); return got; }
 // ---- levels
 const need = l => 90 + (l - 1) * 45; export function level(xp = S.xp) { let l = 1, x = xp; while (x >= need(l) && l < 99) { x -= need(l); l++; } return { l, x, n: need(l) }; }
@@ -37,4 +40,6 @@ export function pick(from, R = Math.random) { // from: optional list of question
   const F = S.focus === 'all' ? null : S.focus, D = due().filter(ok); if (D.length && R() < .5) return note(D[R() * D.length | 0]);
   L = QS.filter(q => ok(q) && !S.q[q.id] && (!F || q.t === F)); if (!L.length && F) L = QS.filter(q => ok(q) && q.t === F); if (!L.length) L = QS.filter(ok).sort((a, b) => (S.q[a.id]?.d ?? 0) - (S.q[b.id]?.d ?? 0)).slice(0, 30);
   let tot = 0; const W = L.map(q => tot += F ? 1 : wt[q.t] || 1), x = R() * tot; return note(L[Math.max(0, W.findIndex(w => w >= x))]); }
-export { ITEMS, PATHOGENS, TOPICS, CASES };
+// which procedure next: new ones first (surgery more often), then the weakest, then the oldest
+export function nextProto(not, R = Math.random) { const L = PROTOCOLS.filter(p => p.id !== not), n = L.filter(p => !S.proto[p.id]); if (n.length) { const s = n.filter(p => p.k === 'SX' || p.k === 'AN'), P = s.length && R() < .6 ? s : n; return P[R() * P.length | 0]; } return [...L].sort((a, b) => S.proto[a.id].s - S.proto[b.id].s || S.proto[a.id].d - S.proto[b.id].d)[0]; }
+export { ITEMS, PATHOGENS, TOPICS, CASES, PROTOCOLS };

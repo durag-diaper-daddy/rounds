@@ -1,6 +1,12 @@
-# Rounds 1.0.0
+# Rounds 1.1.0
 
-Two games that teach the BCSE and NAVLE. It runs in a browser, installs on an iPhone and works offline.
+A study game for the BCSE and NAVLE, made for Luisa. Created by Chris.
+
+- **Outbreak**: an island survival match against real pathogens.
+- **Stockroom**: a shelf-matching game with real clinic supplies and patient requests.
+- **Treatment room**: 23 surgeries, medications, emergencies and diagnoses to put in the right order.
+
+Everything can be played in English or Spanish. It runs in a browser, installs on an iPhone and works offline.
 
 ## Put it online with GitHub Pages
 
@@ -26,8 +32,10 @@ Progress made in Safari and progress in the Home Screen app are separate, so ins
 
     npm install
     node tools/build.mjs        # writes docs/
-    node tools/check-data.mjs   # checks every question
+    node tools/check-data.mjs   # checks every question, the Spanish and the procedures
     node tools/sort-test.mjs    # proves the Stockroom levels can be cleared
     node tools/sim-test.mjs 8   # plays Outbreak matches without a screen
+
+`tools/play_*.py` are bots that play each game in a browser.
 
 The version number is `VERSION` in `src/store.js` and shows at the bottom of the Me tab.

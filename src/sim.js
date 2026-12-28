@@ -9,8 +9,8 @@ export const GUNS = {
   sniper: { n: 'Long-range dart', dmg: 58, cd: 1.3, mag: 5, rel: 2, range: 24, spread: 0, sp: 52, pel: 1, score: 2.5 } };
 export const PPE = [0, 45, 75, 110];
 export const PETS = {
-  canela: { n: 'Canela', kind: 'Street dog', skill: 'Dash', desc: 'Sprints out of danger. Sniffs out supply crates on the map.', cd: 12, lv: 1 },
-  luna: { n: 'Luna', kind: 'Cat', skill: 'Vanish', desc: 'Hides you for 4 seconds. Pathogens notice you later.', cd: 22, lv: 3 },
+  canela: { n: 'Taquito', kind: 'Dog', skill: 'Dash', desc: 'Sprints out of danger. Sniffs out supply crates on the map.', cd: 12, lv: 1 },
+  luna: { n: 'Bubbsy', kind: 'Cat', skill: 'Vanish', desc: 'Hides you for 4 seconds. Pathogens notice you later.', cd: 22, lv: 3 },
   guaca: { n: 'Guaca', kind: 'Macaw', skill: 'Scout', desc: 'Shows every pathogen for 8 seconds and sharpens your darts.', cd: 24, lv: 5 },
   chiqui: { n: 'Chiqui', kind: 'Capybara', skill: 'Calm', desc: 'Heals you and slows nearby pathogens. First-aid kits work better.', cd: 26, lv: 8 } };
 export const KINDS = {

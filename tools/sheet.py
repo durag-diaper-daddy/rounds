@@ -5,7 +5,7 @@ def shots(jobs):
     with sync_playwright() as p:
         b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--allow-file-access-from-files'])
         pg=b.new_page(); pg.on('pageerror',lambda e:print('ERR',e)); pg.on('console',lambda m:print(m.text) if m.type=='error' else None)
-        pg.goto('file://tools/render.html'); pg.wait_for_function('window.ready')
+        pg.goto('file:///home/claude/rounds/tools/render.html'); pg.wait_for_function('window.ready')
         ids=pg.evaluate('ids'); sc=pg.evaluate('scnIds'); out=[]
         for j in jobs(ids,sc):
             u=pg.evaluate('([k,i,s,o])=>shot(k,i,s,o)',j); out.append((j,Image.open(io.BytesIO(base64.b64decode(u.split(',')[1]))).convert('RGBA')))

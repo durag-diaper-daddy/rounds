@@ -1,4 +1,4 @@
-import sys; sys.path.insert(0,'tools')
+import sys; sys.path.insert(0,'/home/claude/rounds/tools')
 from shots import *
 from play_sort import answer
 # runs the real match frame function with a simple bot, answering the questions through the UI
@@ -29,7 +29,7 @@ def match(p,shots=(),good=.85,limit=60*60*6):
 if __name__=='__main__':
     N=int(sys.argv[1]) if len(sys.argv)>1 else 3
     with sync_playwright() as pw:
-        b=pw.chromium.launch(executable_path='/usr/bin/google-chrome',args=A); p=ctx(b,dpr=1); p.wait_for_selector('.homev',timeout=60000)
+        b=pw.chromium.launch(executable_path='/usr/bin/google-chrome',args=A); p=ctx(b,dpr=1); p.wait_for_selector('.titlev',timeout=60000)
         for i in range(N):
             t0=time.time(); s,l=match(p,{6:f'/tmp/p{i}a.png',35:f'/tmp/p{i}b.png',70:f'/tmp/p{i}c.png'}); print(i,s,l,'%.0fs'%(time.time()-t0),flush=True)
             p.wait_for_selector('.end #eh',timeout=20000); p.wait_for_timeout(900); p.screenshot(path=f'/tmp/p{i}d.png')
