@@ -1,5 +1,5 @@
 import { ITEMS } from './data-items.js'; import { PATHOGENS } from './data-pathogens.js'; import { BANK, TOPICS } from './data-bank.js'; import { CASES } from './data-guide.js'; import { ES_ITEMS } from './es-items.js'; import { ES_PATH } from './es-path.js'; import { ES_BANK } from './es-bank.js'; import { ES_CASES } from './es-cases.js'; import { PROTOCOLS } from './data-protocols.js';
-export const VERSION = '1.4.0';
+export const VERSION = '1.4.1';
 const KEY = 'rounds.v1';
 const hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36); };
 const mk = (q, src, e) => ({ id: hash(q[1]), t: q[0], s: q[1], r: q[2], w: q[3], y: q[4], es: q[5] || '', src, en: { s: q[1], o: [q[2], ...q[3]], y: q[4] }, sp: { s: e[0], o: [e[1], ...e[2]], y: e[3] } });
