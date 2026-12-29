@@ -12,10 +12,19 @@ def answer(p,good=True):
     for o in p.query_selector_all('.quiz .opt'):
         if (o.query_selector('span').inner_text()==r)==good: o.click(); break
     p.wait_for_timeout(420); p.click('.quiz .why .btn'); p.wait_for_timeout(260)
+FT={'n':0,'ok':0,'fast':0}
+def fact(p,good=True):
+    p.wait_for_selector('.scrim.in .fcard .fw:not([disabled])',timeout=8000); t0=p.evaluate("__rounds.sort.time"); off=p.evaluate("[...__rounds.sort.off]"); p.wait_for_timeout(430)
+    assert off==p.evaluate("[...__rounds.sort.off]") and t0==p.evaluate("__rounds.sort.time"),'clock or shelves ran behind the card'
+    p.click('.fcard .fw[data-i="%d"]'%(0 if good else 1)); t1=p.evaluate("__rounds.sort.time"); cap=p.evaluate("__rounds.sort.p.time*1.25"); FT['n']+=1; FT['ok']+=good; FT['fast']+=t1>t0
+    assert abs(t1-t0-5)<.01 if good else t1==t0,(good,t0,t1)
+    p.click('.fcard .fe .btn',timeout=5000); p.wait_for_function("()=>!document.querySelector('.fcard')",timeout=5000)
 def play(p,lv,tap=False,limit=400):
     p.evaluate(f"__rounds.S.tut.sort=1;__rounds.S.lv={lv};__rounds.S.boost={{assist:2,shuffle:30,time:9}};__rounds.go('sort')"); p.wait_for_timeout(150); n=0
     while n<limit:
         if p.evaluate("()=>!__rounds.sort||__rounds.sort.over"): break
+        if p.evaluate("()=>{const g=__rounds.sort;return !!(g&&g.cards.length)}"):
+            fact(p,FT['n']%4!=3); continue
         if p.query_selector('.card.small'): p.click('.card.small .btn'); p.wait_for_timeout(300); continue
         HOLE="()=>__rounds.sort&&!__rounds.sort.over&&__rounds.sort.B.some(s=>s.L.length>1&&s.L[0].every(v=>!v))"
         if p.evaluate(HOLE):
@@ -45,7 +54,7 @@ if __name__=='__main__':
     with sync_playwright() as pw:
         b=pw.chromium.launch(executable_path='/usr/bin/google-chrome',args=A); p=ctx(b,dpr=1); p.wait_for_selector('.titlev',timeout=60000)
         for lv,tap in [(int(x.rstrip('t')),x.endswith('t')) for x in (sys.argv[1] if len(sys.argv)>1 else '1,4t,8,13,20t').split(',')]:
-            n=play(p,lv,tap); r=p.evaluate("()=>({lv:__rounds.S.lv,st:JSON.stringify(__rounds.S.stars),txt:document.querySelector('.end h2')?.innerText,left:document.querySelectorAll('.item').length})"); print(lv,'tap' if tap else 'drag','moves',n,r)
+            n=play(p,lv,tap); r=p.evaluate("()=>({lv:__rounds.S.lv,st:JSON.stringify(__rounds.S.stars),txt:document.querySelector('.end h2')?.innerText,left:document.querySelectorAll('.item').length,lead:document.querySelector('.end .lead')?.innerText})"); print(lv,'tap' if tap else 'drag','moves',n,r,'fact cards',FT,'redo',p.evaluate('Object.keys(__rounds.S.redo).length'),flush=True)
             if lv==8 and p.query_selector('#chk'):
                 p.screenshot(path='/tmp/b1.png'); p.click('#chk'); [answer(p) for _ in range(3)]; p.wait_for_timeout(500); p.screenshot(path='/tmp/b2.png')
             p.click('#eh'); p.wait_for_timeout(400)

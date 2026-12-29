@@ -8,7 +8,7 @@ export function params(lv) {
   else if (lv > 8) { const c = [[6, 1, 2, 0, 1], [4, 0, 0, 2, 1], [6, 2, 0, 0, 1], [3, 1, 0, 1, 1], [6, 0, 2, 0, 2], [4, 1, 0, 0, 2], [5, 1, 1, 0, 1]][lv % 7]; [std, belts, trios, drops, locks] = c; if (hard && !drops && std + belts * 2 + trios < 10) std += 2; }
   const place = std + belts * 4 + drops * 3, sets0 = Math.min(34, 4 + Math.round(lv * 1.25) + hard * 2), empties = Math.max(5, 8 - Math.floor(lv / 7)) + belts * 2 + drops, disp = trios * 3, stack = Math.round(3 + big * 2), queue = drops * Math.round(2 + big * 2);
   const sets = Math.max(sets0, Math.ceil((place * 3 - empties - 6 + disp * stack + queue * 2) / 3)), types = Math.min(sets, 4 + Math.floor(lv * .55), 15), mystery = lv < 9 ? 0 : Math.min(.35, .1 + lv * .008);
-  const time = Math.round((34 + sets * Math.max(6.2, 9 - lv * .07)) * (1 + belts * .1) / 5) * 5; return { lv, std, belts, trios, drops, place, sets, types, empties, locks, mystery, time, hard, stack, queue };
+  const time = Math.round((34 + sets * Math.max(6.2, 9 - lv * .07)) * (1 + belts * .1) * (lv > 3 ? .88 : 1) / 5) * 5; /* quick facts win the time back */ return { lv, std, belts, trios, drops, place, sets, types, empties, locks, mystery, time, hard, stack, queue };
 }
 const cl = B => { const C = B.map(s => ({ ...s, L: s.L.map(l => l.slice()) })); C.Q = {}; for (const k in B.Q) C.Q[k] = B.Q[k].map(L => L.map(l => l.slice())); return C; };
 export const takes = s => s.k !== 'disp'; // can something be put here?
